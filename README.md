@@ -1,0 +1,19 @@
+# CV Checker
+
+A web page that compares a CV with a job advert and shows which skills are missing. The CV never leaves the browser, so nothing personal is uploaded or stored.
+
+**Work in progress.** I'm building it one feature at a time.
+
+- [x] Compare a CV with a job advert
+- [ ] User stories and requirements
+- [ ] Match score
+- [ ] Recognise different names for the same skill, such as "Postgres" and "PostgreSQL"
+- [ ] Warn about vague phrases such as "hard working"
+- [ ] Check that bullet points include numbers and results
+- [ ] Open PDF files
+- [ ] Automated tests
+- [ ] Download the results
+
+## Run it
+
+Open `index.html` in a browser. There is nothing to install.

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CV Checker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>CV Checker</h1>
+    <p>See which skills from a job advert are missing from your CV. Everything stays in your browser.</p>
+    <div class="inputs">
+      <label>Your CV <textarea id="cv" placeholder="Paste your CV here"></textarea></label>
+      <label>Job advert <textarea id="job" placeholder="Paste the job advert here"></textarea></label>
+    </div>
+    <button id="check">Check my CV</button>
+    <section id="results" aria-live="polite"></section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
