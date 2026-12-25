@@ -1,0 +1,30 @@
+# User stories
+
+Who this is for: **job seekers**, especially students and graduates, who want to match their CV to a job advert.
+
+The first stories came from planning. The ones marked "Testing" came from problems I found while using the page myself.
+
+Priority uses MoSCoW: **Must**, **Should** or **Could** have.
+
+| ID | User story | Done when | Priority | Source | Status |
+|---|---|---|---|---|---|
+| US1 | As a job seeker, I want to compare my CV with a job advert, so that I know which skills to add. | Skills in the advert are split into "in your CV" and "missing" | Must | Planning | Done |
+| US2 | As a job seeker, I want my CV to stay private, so that my personal details aren't shared. | Nothing is uploaded or saved | Must | Planning | Done |
+| US3 | As a job seeker, I want to be told if I've left a box empty, so that I'm not confused by the result. | A message asks for both boxes to be filled in | Must | Testing | Done |
+| US4 | As a job seeker, I want to type a job title, so that I can see the skills that role usually needs without finding an advert. | Typing "business analyst" compares my CV with that role's skills | Should | Testing | Next |
+| US5 | As a job seeker, I want a match score, so that I can decide which jobs to apply for first. | A percentage is shown, with how it was worked out | Should | Planning | Planned |
+| US6 | As a job seeker, I want different names for the same skill to match, so that I'm not told I'm missing something I have. | "Postgres" on a CV matches "PostgreSQL" in an advert | Should | Planning | Planned |
+| US7 | As a job seeker, I want vague phrases pointed out, so that I can replace them with evidence. | Phrases such as "hard working" are listed with a suggestion | Could | Planning | Planned |
+| US8 | As a job seeker, I want to know which bullet points have no numbers, so that I can show clearer results. | Bullet points without a number are listed | Could | Planning | Planned |
+| US9 | As a job seeker, I want to open my CV as a PDF, so that I don't have to copy and paste it. | Text from a PDF appears in the CV box | Could | Planning | Planned |
+
+## Other requirements
+
+- Works on a phone as well as a laptop
+- Can be used with a keyboard only
+- Results never rely on colour alone, so they work for colour-blind users
+
+## Not included
+
+- **Writing the CV for you:** the aim is to show what's missing, so that the person decides what is true for them
+- **Accounts or saved CVs:** these would mean storing personal data, which goes against US2

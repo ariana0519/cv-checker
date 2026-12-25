@@ -5,7 +5,8 @@ A web page that compares a CV with a job advert and shows which skills are missi
 **Work in progress.** I'm building it one feature at a time.
 
 - [x] Compare a CV with a job advert
-- [ ] User stories and requirements
+- [x] [User stories and requirements](docs/user-stories.md)
+- [ ] Compare a CV with a job title
 - [ ] Match score
 - [ ] Recognise different names for the same skill, such as "Postgres" and "PostgreSQL"
 - [ ] Warn about vague phrases such as "hard working"
