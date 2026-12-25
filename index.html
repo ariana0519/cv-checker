@@ -3,19 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare your CV with a job advert and see which skills are missing.">
   <title>CV Checker</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <h1>CV Checker</h1>
-    <p>See which skills from a job advert are missing from your CV. Everything stays in your browser.</p>
+    <header>
+      <h1>Does your CV match the job?</h1>
+      <p>Paste both in. Skills you already show get highlighted, and missing ones get circled.</p>
+    </header>
     <div class="inputs">
-      <label>Your CV <textarea id="cv" placeholder="Paste your CV here"></textarea></label>
-      <label>Job advert <textarea id="job" placeholder="Paste the job advert here"></textarea></label>
+      <label class="sheet">Your CV <textarea id="cv" placeholder="Paste your CV here"></textarea></label>
+      <label class="sheet">Job advert <textarea id="job" placeholder="Paste the full job advert here, not just the job title"></textarea></label>
     </div>
-    <button id="check">Check my CV</button>
+    <div class="action">
+      <button id="check">Check my CV</button>
+      <p>Your CV never leaves this page. Nothing is uploaded or saved.</p>
+    </div>
     <section id="results" aria-live="polite"></section>
+    <footer><a href="https://github.com/ariana0519/cv-checker">See how it works on GitHub</a></footer>
   </main>
   <script src="app.js"></script>
 </body>
