@@ -48,3 +48,14 @@ footer a { color: #fff; }
 .upload label:hover { background: var(--highlighter); }
 .upload input:focus-visible + label { outline: 3px solid var(--desk); outline-offset: 2px; }
 #file-status { color: var(--faded); overflow-wrap: anywhere; }
+
+/* Job search: suggestions open over the box below. */
+.search { position: relative; margin-top: .7rem; font-size: 1rem; font-weight: 400; }
+.search input { width: 100%; padding: .45rem .8rem; border: 2px solid var(--ink); border-radius: 3px; background: none; color: var(--ink); font: inherit; }
+.search input::placeholder { color: var(--faded); opacity: 1; }
+.search input:focus { outline: none; }
+#suggestions { position: absolute; z-index: 1; left: 0; right: 0; margin: 0; padding: 0; list-style: none; background: var(--paper); border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 3px 3px; box-shadow: 0 14px 28px -12px #0b1d2b8c; }
+#suggestions li { padding: .45rem .8rem; cursor: pointer; }
+#suggestions li:hover, #suggestions li[aria-selected="true"] { background: var(--highlighter); }
+#search-status:not(:empty) { display: block; margin-top: .4rem; color: var(--faded); }
+footer p { max-width: 75ch; margin: 1rem 0 0; color: #dce8f0; font-size: .9rem; }

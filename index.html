@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare your CV with a job advert and see which skills are missing.">
   <title>CV Checker</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <main>
@@ -23,17 +23,28 @@
         </div>
         <textarea id="cv" placeholder="Your CV text will appear here. You can edit it, or type it in yourself."></textarea>
       </div>
-      <label class="sheet">Job advert or title <textarea id="job" placeholder="Paste the full job advert, or type a job title such as business analyst"></textarea></label>
+      <div class="sheet">
+        <label for="job-search">The job</label>
+        <div class="search">
+          <input type="text" id="job-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" autocomplete="off" placeholder="Search for a job, such as data analyst">
+          <ul id="suggestions" role="listbox" aria-label="Matching jobs" hidden></ul>
+          <span id="search-status" role="status"></span>
+        </div>
+        <textarea id="job" aria-label="Job titles or full advert" placeholder="Jobs you pick will appear here. You can also paste a full advert."></textarea>
+      </div>
     </div>
     <div class="action">
       <button id="check">Check my CV</button>
       <p>Your CV never leaves this page. Nothing is uploaded or saved.</p>
     </div>
     <section id="results" aria-live="polite"></section>
-    <footer><a href="https://github.com/ariana0519/cv-checker">See how it works on GitHub</a></footer>
+    <footer><a href="https://github.com/ariana0519/cv-checker">See how it works on GitHub</a>
+      <p>Job titles and software skills come from the <a href="https://www.onetcenter.org/database.html">O*NET 31.1 Database</a> by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> license. O*NET is a trademark of USDOL/ETA. The data has been modified, and USDOL/ETA has not approved, endorsed, or tested these changes.</p>
+    </footer>
   </main>
   <script src="lib/mammoth.browser.min.js"></script>
-  <script src="upload.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="upload.js?v=6"></script>
+  <script src="search.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
