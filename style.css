@@ -1,117 +1,109 @@
-/* The idea: a scanner that reads your CV. Lines light up yellow when they match the job. */
+/* Coloured like a real scanner: grey plastic, dark glass, white paper, red laser. */
 :root {
-  --back: #0f1a36;
-  --panel: #182649;
-  --raised: #22335f;
-  --line: #3a4d82;
-  --text: #edf2ff;
-  --faded: #a9b8de;
-  --beam: #6f9dff;
-  --match: #ffe352;
-  --miss: #ff9d8f;
-  --ink: #0f1a36;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --plastic: #3b3e42;
+  --glass: #232528;
+  --text: #f4f3ef;
+  --dim: #c3c5c6;
+  --edge: #6a6e73;
+  --laser: #ff3b2f;
+  --marker: #ffe14d;
+  --label: "DIN Condensed", "Bahnschrift Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; min-height: 100vh; color: var(--text); font: 1.0625rem/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  background: linear-gradient(#6f9dff12 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, #6f9dff12 1px, transparent 1px) 0 0 / 32px 32px, var(--back); }
-main { max-width: 860px; margin: 0 auto; padding: clamp(1.75rem, 5vw, 3rem) 1.25rem 2.5rem; }
-h1 { margin: 0; font-size: clamp(1.9rem, 6vw, 3.4rem); line-height: 1.05; letter-spacing: -.025em; text-wrap: balance; }
-h2 { margin: 0 0 .8rem; font-size: 1.1rem; }
+body { margin: 0; background: var(--plastic); color: var(--text); font: 17px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
 p { margin: 0; }
 button, input, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--beam); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--marker); outline-offset: 3px; }
 
-.hero { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1.5rem; margin-bottom: 2rem; }
-.scanner { width: clamp(105px, 24vw, 190px); overflow: visible; }
-.scanner .page { fill: var(--panel); stroke: var(--line); }
-.scanner .row { fill: var(--line); transition: fill .25s; }
-.scanner .row.lit { fill: var(--match); }
-.scanner .corner { fill: none; stroke: var(--beam); stroke-width: 3; }
-.scanner .beam { opacity: 0; }
-.scanner.scanning .beam { animation: scan 1.3s ease-in-out; }
-@keyframes scan {
-  0% { opacity: 0; transform: translateY(0); }
-  10%, 90% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(196px); }
-}
+main { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 72px; align-items: start; max-width: 1080px; margin: 0 auto; padding: 48px 28px 32px; }
+h1 { margin: 0 0 28px; font: 700 84px/.9 var(--label); }
+details { margin-top: 10px; }
+summary { width: fit-content; color: var(--dim); font-size: 15px; cursor: pointer; }
+summary:hover { color: var(--text); }
+textarea { display: block; width: 100%; height: 160px; margin-top: 8px; padding: 10px; border: 0; background: var(--glass); font-size: 14px; resize: vertical; }
 
-.sheet { margin-bottom: 1.25rem; padding: 1.75rem; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
-.inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 2rem 2.5rem; }
-details { margin-top: .9rem; }
-summary { width: fit-content; color: var(--faded); cursor: pointer; font-size: .95rem; }
-textarea { display: block; width: 100%; height: 200px; margin-top: .6rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 4px; background: var(--back); font-size: .95rem; resize: vertical; }
-
-/* The real file input is hidden, and its label is styled as a drop area with scanner corners. */
-.upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.upload label { --c: var(--match); display: block; padding: 1.5rem 1rem; font-weight: 700; text-align: center; cursor: pointer;
-  background:
-    linear-gradient(var(--c) 0 0) 0 0 / 18px 3px, linear-gradient(var(--c) 0 0) 0 0 / 3px 18px,
-    linear-gradient(var(--c) 0 0) 100% 0 / 18px 3px, linear-gradient(var(--c) 0 0) 100% 0 / 3px 18px,
-    linear-gradient(var(--c) 0 0) 0 100% / 18px 3px, linear-gradient(var(--c) 0 0) 0 100% / 3px 18px,
-    linear-gradient(var(--c) 0 0) 100% 100% / 18px 3px, linear-gradient(var(--c) 0 0) 100% 100% / 3px 18px, var(--raised);
-  background-repeat: no-repeat; }
-.upload label:hover { color: var(--match); }
-.upload input:focus-visible + label { outline: 3px solid var(--beam); outline-offset: 3px; }
-#file-status, #search-status:not(:empty) { margin-top: .6rem; color: var(--faded); font-size: .95rem; overflow-wrap: anywhere; }
+/* The scanner bed is also the upload button. */
+#cv-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#cv-file:focus-visible + #bed { outline: 3px solid var(--marker); outline-offset: 3px; }
+#bed { position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 1 / 1.36; padding: 22px; background: var(--glass); border-bottom: 10px solid #17181a; cursor: pointer; }
+.prompt { font: 700 40px/1 var(--label); text-align: center; }
+#bed:hover .prompt { color: var(--marker); }
+#page { display: none; width: 100%; height: 100%; overflow-y: auto; scrollbar-width: none; }
+#page::-webkit-scrollbar { display: none; }
+#bed.loaded { place-items: stretch; }
+#bed.loaded #page { display: block; }
+#bed.loaded .prompt { display: none; }
+.paper { position: relative; margin-bottom: 14px; background: #fff; color: #222; }
+.paper:last-child { margin-bottom: 0; }
+.paper canvas { display: block; width: 100%; }
+.paper mark { color: inherit; }
+.paper canvas ~ mark { position: absolute; mix-blend-mode: multiply; }
+.hit { background: var(--marker); }
+.weak { background: none; border-bottom: 2px solid var(--laser); }
+.typed { min-height: 100%; padding: 7%; font: 8px/1.5 Arial, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+.typed :is(h1, h2, h3, h4, p, ul, ol, table) { margin: 0 0 5px; color: inherit; font-size: 8px; }
+.typed :is(h1, h2, h3, h4) { margin-top: 8px; font-size: 11px; font-weight: bold; }
+.typed :is(ul, ol) { padding-left: 14px; }
+.laser { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--laser); box-shadow: 0 0 14px 2px #ff3b2f99; }
+#file-status { margin-top: 12px; color: var(--dim); font-size: 15px; overflow-wrap: anywhere; }
 
 .search { position: relative; }
-.search input { width: 100%; padding: 1.4rem 1rem; border: 1px solid var(--line); border-radius: 4px; background: var(--back); }
-.search input::placeholder { color: var(--faded); opacity: 1; }
-#suggestions { position: absolute; z-index: 1; left: 0; right: 0; margin: 4px 0 0; padding: 0; list-style: none; background: var(--raised); border: 1px solid var(--beam); border-radius: 4px; box-shadow: 0 18px 36px #060b1acc; }
-#suggestions li { padding: .5rem 1rem; cursor: pointer; }
-#suggestions li:hover, #suggestions li[aria-selected="true"] { background: var(--match); color: var(--ink); }
-#picked:not(:empty) { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
-#picked button { padding: .25rem .7rem; border: 1px solid var(--beam); border-radius: 4px; background: none; font-size: .95rem; cursor: pointer; }
-#picked button:hover { border-color: var(--miss); color: var(--miss); }
+.search label { display: block; margin-bottom: 4px; }
+.search input { width: 100%; padding: 6px 0 8px; border: 0; border-bottom: 3px solid var(--text); border-radius: 0; background: none; font-size: 24px; }
+.search input:focus { outline: none; border-color: var(--marker); }
+.search input::placeholder { color: #a5a8ab; opacity: 1; }
+#suggestions { position: absolute; z-index: 1; left: 0; right: 0; margin: 0; padding: 0; list-style: none; background: var(--text); color: var(--glass); }
+#suggestions li { padding: 8px 12px; cursor: pointer; }
+#suggestions li:hover, #suggestions li[aria-selected="true"] { background: var(--marker); }
+#search-status:not(:empty) { margin-top: 8px; color: var(--dim); }
+#picked:not(:empty) { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; }
+#picked button { padding: 0; border: 0; background: none; font-weight: bold; cursor: pointer; }
+#picked button:hover { text-decoration: line-through; }
 
-/* Three small cards in a row. When one is enlarged, they stack. */
-#results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-#results.stacked { grid-template-columns: 1fr; }
-.card { margin: 0; padding: 0; }
-.card h2 { height: 100%; margin: 0; }
-.card h2 button { position: relative; display: flex; flex-direction: column; gap: .6rem; width: 100%; height: 100%; padding: 1.25rem 2.75rem 1.25rem 1.4rem; border: 0; border-radius: 5px; background: none; font-size: 1rem; text-align: left; cursor: pointer; }
-.card h2 button::after { content: "+"; position: absolute; top: .9rem; right: 1.1rem; color: var(--beam); font: 400 1.6rem/1 var(--mono); }
-.card h2 button[aria-expanded="true"]::after { content: "\2212"; }
-.card h2 button:hover { background: var(--raised); }
-.number { display: grid; align-items: center; height: 5.25rem; font: 700 3rem/1 var(--mono); letter-spacing: -.05em; }
-.label { font-weight: 400; }
-/* The score is a dial that fills clockwise. */
-.dial { width: 5.25rem; place-items: center; border-radius: 50%; font-size: 1.35rem;
-  background: radial-gradient(closest-side, var(--panel) 80%, transparent 81%), conic-gradient(var(--match) var(--percent), var(--line) 0); }
-.stacked .card h2 { height: auto; }
-.stacked .card h2 button { flex-direction: row; align-items: center; gap: .9rem; padding-block: .8rem; }
-.stacked .number { min-width: 2.75rem; height: 2.75rem; font-size: 1.5rem; }
-.stacked .dial { width: 2.75rem; font-size: .8rem; }
-.card > div { padding: .5rem 1.4rem 1.5rem; }
-.guide { margin-bottom: 1.25rem; color: var(--faded); }
+/* One line for each result. Clicking it opens the details underneath. */
+#results { margin-top: 36px; }
+.card { border-top: 1px solid var(--edge); }
+.card h2 { margin: 0; font-size: inherit; }
+.card h2 button { display: flex; align-items: baseline; gap: 16px; width: 100%; padding: 12px 0 6px; border: 0; background: none; font-weight: normal; text-align: left; cursor: pointer; }
+.card h2 button::after { content: "Open"; margin-left: auto; color: var(--dim); font-size: 14px; }
+.card h2 button[aria-expanded="true"]::after { content: "Close"; }
+.card h2 button:hover, .card h2 button:hover::after { color: var(--marker); }
+.number { min-width: 96px; font: 700 50px/1 var(--label); }
+.card > div { padding: 6px 0 24px; }
+.guide { margin-bottom: 14px; color: var(--dim); font-size: 15px; }
 
-.job { margin: 0; padding: 1.1rem 0; border-top: 1px solid var(--line); }
-.job:first-of-type { padding-top: 0; border-top: 0; }
-.job summary { display: grid; grid-template-columns: 1fr auto; gap: .6rem 1rem; width: 100%; color: var(--text); font-size: 1.15rem; font-weight: 700; list-style: none; }
+.job { margin: 0; padding: 12px 0; }
+.job summary { display: flex; justify-content: space-between; width: 100%; color: inherit; font-size: 17px; font-weight: bold; list-style: none; }
 .job summary::-webkit-details-marker { display: none; }
-.job summary > span:nth-child(2) { font-family: var(--mono); }
-/* The mask cuts the bar into 20 blocks. */
-.bar { grid-column: 1 / -1; height: .8rem; background: var(--line);
-  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 3px), transparent calc(5% - 3px) 5%);
-  mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 3px), transparent calc(5% - 3px) 5%); }
-.bar span { display: block; height: 100%; background: var(--match); }
-h3 { margin: 1.25rem 0 .6rem; font-size: 1rem; }
-.skill { display: inline-block; margin: 0 .45rem .5rem 0; padding: .15rem .6rem; border: 1px solid; border-radius: 4px; font: .95rem/1.5 var(--mono); }
-.found { border-color: var(--match); background: var(--match); color: var(--ink); }
-.missing { border-style: dashed; color: var(--miss); }
-.more { padding: .1rem .2rem; border: 0; background: none; color: var(--faded); text-decoration: underline; cursor: pointer; }
+h3 { margin: 14px 0 4px; color: var(--dim); font-size: 15px; font-weight: normal; }
+h3 + div { columns: 2; column-gap: 24px; }
+.skill { display: block; break-inside: avoid; padding-left: 24px; text-indent: -24px; }
+.missing::before, .found::before { display: inline-block; width: 24px; text-indent: 0; font-weight: bold; }
+.missing::before { content: "\00d7"; color: #ff8a80; }
+.found::before { content: "\2713"; color: var(--marker); }
+.skill small { color: var(--dim); }
+.more { padding: 0; border: 0; background: none; text-decoration: underline; cursor: pointer; }
 
 .rows { margin: 0; padding: 0; list-style: none; }
-.rows li { padding: .75rem 0; border-top: 1px solid var(--line); }
-.rows li:first-child { padding-top: 0; border-top: 0; }
-.phrase { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .3rem 1.5rem; }
-.vague { font-weight: 600; text-decoration: underline wavy var(--miss) 1.5px; text-underline-offset: 5px; }
-.phrase small { color: var(--faded); }
+.rows li { margin-bottom: 14px; }
+.vague, .rows strong { font-weight: bold; }
+.phrase small { color: var(--dim); }
 
-footer { color: var(--faded); font-size: .95rem; }
-footer a { color: var(--text); }
-footer details { margin-top: .5rem; }
-footer details p { margin-top: .5rem; font-size: .9rem; }
-@media (prefers-reduced-motion: reduce) { .scanner.scanning .beam { animation: none; } .scanner .row { transition: none; } }
+footer { display: flex; flex-wrap: wrap; gap: 4px 28px; max-width: 1080px; margin: 0 auto; padding: 0 28px 40px; color: var(--dim); font-size: 15px; }
+footer details { margin: 0; }
+footer a { color: inherit; }
+footer details p { max-width: 640px; margin-top: 8px; font-size: 14px; }
+
+@media (max-width: 820px) {
+  main { grid-template-columns: 1fr; gap: 36px; padding: 24px 20px; }
+  h1 { margin-bottom: 18px; font-size: 60px; }
+  #bed:not(.loaded) { aspect-ratio: 1.6; }
+  footer { padding-inline: 20px; }
+}
+
+footer a { font-size: 13px; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+.credits { max-width: 640px; margin: 0 auto; padding: 48px 28px; }
+.credits p { margin-bottom: 18px; }
+.credits a { color: inherit; }

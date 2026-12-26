@@ -9,29 +9,38 @@ async function readPdf(file) {
   pdfjs.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.mjs";
   const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
   let text = "";
+  const papers = [];
   for (let number = 1; number <= pdf.numPages; number++) {
     const page = await pdf.getPage(number);
     const content = await page.getTextContent();
     text += content.items.map((item) => item.str + (item.hasEOL ? "\n" : "")).join("") + "\n";
+    if (number <= MAX_PAGES_SHOWN) papers.push(await pdfPaper(page, content));
   }
-  return text;
+  return { text, papers };
 }
 
 async function readWord(file) {
   // Plain text would lose the bullet points, so this reads the HTML version and adds a dash to each one.
   const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
   const page = new DOMParser().parseFromString(result.value, "text/html");
+  // The copy to show in the scanner keeps the headings, bold and bullets, and nothing else.
+  const content = document.createDocumentFragment();
+  content.append(...document.importNode(page.body, true).childNodes);
+  content.querySelectorAll("img, script, style").forEach((extra) => extra.remove());
+  content.querySelectorAll("*").forEach((node) => [...node.attributes].forEach((attribute) => node.removeAttribute(attribute.name)));
+
   page.querySelectorAll("br").forEach((lineBreak) => lineBreak.replaceWith("\n"));
-  return [...page.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li")].map((block) => {
+  const text = [...page.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li")].map((block) => {
     const isBullet = block.tagName === "LI";
     const copy = block.cloneNode(true);
     copy.querySelectorAll("ul, ol, p").forEach((inner) => inner.remove());   // these get their own line
     const text = copy.textContent.trim();
     return isBullet && text ? `- ${text}` : text;
   }).filter(Boolean).join("\n");
+  return { text, papers: [textPaper(content)] };
 }
 
-const READERS = { pdf: readPdf, docx: readWord, txt: (file) => file.text() };
+const READERS = { pdf: readPdf, docx: readWord, txt: async (file) => ({ text: await file.text() }) };
 
 async function loadFile(file) {
   if (!file) return;
@@ -46,13 +55,14 @@ async function loadFile(file) {
   }
   fileStatus.textContent = `Reading ${file.name}...`;
   try {
-    const text = (await read(file)).trim();
+    const result = await read(file);
+    const text = result.text.trim();
     if (!text) {
       fileStatus.textContent = "No text was found in that file. It may be a scan or a picture, so try the original document.";
       return;
     }
     cvBox.value = text;
-    fileStatus.textContent = `${file.name} is ready.`;
+    original = { name: file.name, text, papers: result.papers };
     checkCv();
   } catch (error) {
     console.error(error);

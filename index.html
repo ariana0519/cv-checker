@@ -3,82 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare your CV with a job and see which skills are missing.">
+  <meta name="description" content="Scan your CV to see what's missing, for any job.">
   <title>CV Checker</title>
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
   <main>
-    <div class="hero">
-      <h1>Does your CV match the job?</h1>
-      <svg id="scanner" class="scanner" viewBox="0 0 160 240" aria-hidden="true">
-        <rect class="page" x="18" y="20" width="124" height="200" rx="4"/>
-        <circle cx="46" cy="50" r="12" fill="#3a4d82"/>
-        <rect x="66" y="41" width="56" height="7" rx="1" fill="#a9b8de"/>
-        <rect x="66" y="54" width="38" height="5" rx="1" fill="#3a4d82"/>
-        <rect class="row" x="34" y="84" width="92" height="6" rx="1"/>
-        <rect class="row" x="34" y="97" width="78" height="6" rx="1"/>
-        <rect class="row" x="34" y="110" width="88" height="6" rx="1"/>
-        <rect class="row" x="34" y="123" width="66" height="6" rx="1"/>
-        <rect class="row" x="34" y="136" width="92" height="6" rx="1"/>
-        <rect class="row" x="34" y="149" width="74" height="6" rx="1"/>
-        <rect class="row" x="34" y="162" width="84" height="6" rx="1"/>
-        <rect class="row" x="34" y="175" width="60" height="6" rx="1"/>
-        <rect class="row" x="34" y="188" width="90" height="6" rx="1"/>
-        <rect class="row" x="34" y="201" width="70" height="6" rx="1"/>
-        <path class="corner" d="M4 28V6h22M134 6h22v22M156 212v22h-22M26 234H4v-22"/>
-        <g class="beam">
-          <rect x="6" y="2" width="148" height="20" fill="#6f9dff" opacity=".22"/>
-          <rect x="6" y="20" width="148" height="3" fill="#6f9dff"/>
-        </g>
-      </svg>
-    </div>
-
-    <div class="sheet inputs">
-      <div>
-        <h2>Your CV</h2>
-        <div class="upload">
-          <input type="file" id="cv-file" accept=".pdf,.docx,.txt">
-          <label for="cv-file">Upload your CV</label>
-        </div>
-        <p id="file-status" role="status">PDF or Word</p>
-        <details>
-          <summary>See or paste the text</summary>
-          <textarea id="cv" aria-label="CV text"></textarea>
-        </details>
-      </div>
-      <div>
-        <h2><label for="job-search">The job</label></h2>
-        <div class="search">
-          <input type="text" id="job-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" autocomplete="off" placeholder="Search for a job (optional)">
-          <ul id="suggestions" role="listbox" aria-label="Matching jobs" hidden></ul>
-        </div>
-        <p id="search-status" role="status"></p>
-        <div id="picked"></div>
-        <details>
-          <summary>Paste an advert instead</summary>
-          <textarea id="job" aria-label="Job advert"></textarea>
-        </details>
-      </div>
-    </div>
-
-    <div id="results" hidden></div>
-
-    <footer>
-      <p>Your CV stays on your device.</p>
+    <div class="left">
+      <input type="file" id="cv-file" accept=".pdf,.docx,.txt">
+      <label for="cv-file" id="bed">
+        <span class="prompt">Put your CV here</span>
+        <span id="page" aria-hidden="true"></span>
+        <span class="laser"></span>
+      </label>
+      <p id="file-status" role="status">PDF or Word. It stays on your device.</p>
       <details>
-        <summary>About the job data</summary>
-        <p>Job titles and software skills come from the <a href="https://www.onetcenter.org/database.html">O*NET 31.1 Database</a> by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> license. O*NET is a trademark of USDOL/ETA. The data has been modified, and USDOL/ETA has not approved, endorsed, or tested these changes.</p>
+        <summary>Paste the text instead</summary>
+        <textarea id="cv" aria-label="CV text"></textarea>
       </details>
-    </footer>
+    </div>
+
+    <div class="right">
+      <h1>Scan your CV</h1>
+      <div class="search">
+        <label for="job-search">What job is it for?</label>
+        <input type="text" id="job-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" autocomplete="off" placeholder="You can skip this">
+        <ul id="suggestions" role="listbox" aria-label="Matching jobs" hidden></ul>
+      </div>
+      <p id="search-status" role="status"></p>
+      <div id="picked"></div>
+      <details>
+        <summary>Paste the advert instead</summary>
+        <textarea id="job" aria-label="Job advert"></textarea>
+      </details>
+      <div id="results" hidden></div>
+    </div>
   </main>
+
+  <footer><a href="credits.html">Credits</a></footer>
   <script src="lib/mammoth.browser.min.js"></script>
-  <script src="names.js?v=14"></script>
-  <script src="phrases.js?v=14"></script>
-  <script src="bullets.js?v=14"></script>
-  <script src="basics.js?v=14"></script>
-  <script src="app.js?v=14"></script>
-  <script src="search.js?v=14"></script>
-  <script src="upload.js?v=14"></script>
+  <script src="names.js?v=19"></script>
+  <script src="phrases.js?v=19"></script>
+  <script src="bullets.js?v=19"></script>
+  <script src="basics.js?v=19"></script>
+  <script src="app.js?v=19"></script>
+  <script src="scanner.js?v=19"></script>
+  <script src="search.js?v=19"></script>
+  <script src="upload.js?v=19"></script>
 </body>
 </html>

@@ -46,9 +46,13 @@ const ROLES = [
 const CASE_SENSITIVE = new Set(["Excel", "REST", "React", "Go", "R", "Word", "Outlook", "Spark", "Unity", "Slack", "Zoom", "Windows", "Swift", "Chef", "Puppet"]);
 
 // Matches whole words only, so "Java" isn't found inside "JavaScript".
-function findName(text, name) {
+function namePattern(name, flags = "") {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]+");
-  const match = text.match(new RegExp(`(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9&])`, CASE_SENSITIVE.has(name) ? "" : "i"));
+  return new RegExp(`(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9&])`, CASE_SENSITIVE.has(name) ? flags : `${flags}i`);
+}
+
+function findName(text, name) {
+  const match = text.match(namePattern(name));
   return match && match[0].replace(/\s+/g, " ");
 }
 
@@ -123,11 +127,7 @@ function jobRow(result, cv, isOpen) {
   const row = element("details", "job");
   row.open = isOpen;
   const summary = element("summary");
-  const bar = element("span", "bar");
-  const fill = element("span");
-  fill.style.width = `${result.percent}%`;
-  bar.append(fill);
-  summary.append(element("span", "", result.title), element("span", "", `${result.percent}%`), bar);
+  summary.append(element("span", "", result.title), element("span", "", `${result.percent}%`));
   row.append(summary);
   for (const [title, skills, className] of [["Missing", result.missing, "missing"], ["In your CV", result.found, "found"]]) {
     if (skills.length === 0) continue;
@@ -201,25 +201,22 @@ function numbersPanel(bullets) {
   return panel;
 }
 
-// Each card shows one number. Clicking it enlarges it, and clicking again shrinks it.
+// Each result is one line. Clicking it opens the details, and clicking again closes them.
 function showCards(cards) {
   const results = document.getElementById("results");
   const update = () => {
-    results.classList.toggle("stacked", openCard !== null);
     for (const card of cards) {
       card.button.setAttribute("aria-expanded", String(card.name === openCard));
       card.panel.hidden = card.name !== openCard;
     }
   };
   results.replaceChildren(...cards.map((card) => {
-    const sheet = element("section", "sheet card");
+    const sheet = element("section", "card");
     const heading = element("h2");
     card.button = element("button");
     card.button.type = "button";
     card.button.setAttribute("aria-controls", `panel-${card.name}`);
-    const number = element("span", card.percent === undefined ? "number" : "number dial", card.number);
-    if (card.percent !== undefined) number.style.setProperty("--percent", `${card.percent}%`);
-    card.button.append(number, element("span", "label", card.label));
+    card.button.append(element("span", "number", card.number), element("span", "label", card.label));
     card.button.addEventListener("click", () => {
       openCard = openCard === card.name ? null : card.name;
       update();
@@ -231,20 +228,6 @@ function showCards(cards) {
   }));
   update();
   results.hidden = false;
-}
-
-// Plays the scan, then lights up one line of the drawing for every 10%.
-function updateScanner(percent) {
-  const scanner = document.getElementById("scanner");
-  scanner.classList.remove("scanning");
-  scanner.querySelectorAll(".row").forEach((row, index) => {
-    row.style.transitionDelay = `${0.45 + index * 0.07}s`;   // in time with the beam
-    row.classList.toggle("lit", index < Math.round(percent / 10));
-  });
-  if (percent > 0) {
-    scanner.getBoundingClientRect();   // makes the browser notice the class was removed, so the scan replays
-    scanner.classList.add("scanning");
-  }
 }
 
 function showPicked() {
@@ -271,7 +254,7 @@ async function checkCv() {
   if (advert) chosen.push({ title: "Your advert", skills: SKILLS.filter((skill) => mentions(advert, skill)) });
   if (!cv) {
     document.getElementById("results").hidden = true;
-    updateScanner(0);
+    clearScanner();
     return;
   }
   // Best match first.
@@ -281,15 +264,15 @@ async function checkCv() {
   const bullets = checkBullets(cv);
   const basics = checkBasics(cv);
   const passed = basics.filter((check) => check.passed).length;
-  const basicsPercent = Math.round((passed / basics.length) * 100);
-  updateScanner(chosen.length ? (best ? best.percent : 0) : basicsPercent);
   const cards = [
-    { name: "skills", number: best ? `${best.percent}%` : "?", label: best ? `match for ${best.title}` : "match", percent: best ? best.percent : 0,
+    { name: "skills", number: best ? `${best.percent}%` : "?", label: best ? `match for ${best.title}` : "match",
       panel: skillsPanel(scored, scored.length < chosen.length, cv) },
-    { name: "basics", number: `${passed}/${basics.length}`, label: "CV basics", percent: basicsPercent, panel: basicsPanel(basics) },
+    { name: "basics", number: `${passed}/${basics.length}`, label: "CV basics", panel: basicsPanel(basics) },
     { name: "phrases", number: String(phrases.length), label: phrases.length === 1 ? "vague phrase" : "vague phrases", panel: phrasesPanel(phrases) },
     { name: "numbers", number: String(bullets.without.length), label: `bullet point${bullets.without.length === 1 ? "" : "s"} without a number`, panel: numbersPanel(bullets) },
   ];
+  document.getElementById("results").hidden = true;
+  if (!(await scanCv(cv, best ? best.found : []))) return;
   // Without a job there's nothing to match, but the other checks still work.
   showCards(chosen.length ? cards : cards.slice(1));
 }
