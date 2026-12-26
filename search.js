@@ -10,6 +10,15 @@ function loadJobs() {
       return response.json();
     })
     .then((data) => new Map(data.jobs.map(([title, list]) => [title.toLowerCase(), { title, skills: data.skillLists[list] }])))
+    .then((jobs) => {
+      // Titles written by hand in app.js have better skills, so they're added and suggested first.
+      for (const title of ROLES.flatMap((role) => role.titles)) {
+        const key = title.toLowerCase();
+        if (!jobs.has(key)) jobs.set(key, { title, skills: [] });
+        jobs.get(key).isHandWritten = true;
+      }
+      return jobs;
+    })
     .catch((error) => {
       console.error(error);
       jobsRequest = undefined;   // try again next time
@@ -27,7 +36,8 @@ function searchJobs(query, jobs) {
     const titleWords = key.split(/[\s/-]+/);
     if (key.startsWith(text) || words.every((word) => titleWords.some((titleWord) => titleWord.startsWith(word)))) {
       // Exact title first, then whole words ("SOC Analyst" before "Sock Liner").
-      const rank = key === text ? 0 : key.startsWith(`${text} `) ? 1 : key.startsWith(text) ? 2 : 3;
+      const starts = key.startsWith(text);
+      const rank = key === text ? 0 : starts && job.isHandWritten ? 1 : key.startsWith(`${text} `) ? 2 : starts ? 3 : 4;
       matches.push({ job, rank });
     }
   }

@@ -7,6 +7,10 @@ const SKILLS = [
   "Problem solving", "User stories", "Process mapping", "Troubleshooting", "Networking",
   "Microsoft Office", "Active Directory", "Incident response", "Wireshark",
   "PostgreSQL", "MySQL", "MongoDB", "HTML", "CSS", "C#", "PowerPoint", "SharePoint", "ServiceNow", "Firewalls",
+  "Customer service", "Till work", "Cash handling", "Stock replenishment", "Stock control", "Visual merchandising",
+  "Product knowledge", "Upselling", "Sales targets", "Leadership", "Staff training", "Rota planning", "Food hygiene",
+  "Taking orders", "Handling complaints", "Phone handling", "Data entry", "Picking and packing", "Manual handling",
+  "Health and safety", "Booking appointments", "Timekeeping", "Organisational skills",
 ];
 
 // Skills I added by hand. jobs.json only covers software, so these add people and process skills.
@@ -23,6 +27,19 @@ const ROLES = [
     skills: ["Java", "Python", "JavaScript", "SQL", "Git", "REST", "Docker", "Agile", "Problem solving", "Teamwork"] },
   { titles: ["IT support"],
     skills: ["Troubleshooting", "Active Directory", "Microsoft Office", "Networking", "Linux", "Problem solving", "Communication"] },
+  // The jobs file only lists software, which doesn't suit these jobs, so noSoftware leaves it out.
+  { noSoftware: true, titles: ["Sales Assistant", "Retail Assistant", "Shop Assistant", "Store Assistant", "Customer Assistant", "Sales Associate", "Retail Associate", "Sales Advisor", "Cashier"],
+    skills: ["Customer service", "Till work", "Cash handling", "Stock replenishment", "Visual merchandising", "Product knowledge", "Upselling", "Communication", "Teamwork", "Problem solving"] },
+  { noSoftware: true, titles: ["Store Manager", "Shop Manager", "Retail Manager", "Store Supervisor", "Retail Supervisor"],
+    skills: ["Customer service", "Leadership", "Staff training", "Sales targets", "Stock control", "Cash handling", "Rota planning", "Visual merchandising", "Communication", "Problem solving"] },
+  { noSoftware: true, titles: ["Barista", "Waiter", "Waitress", "Bartender", "Bar Staff", "Crew Member"],
+    skills: ["Customer service", "Taking orders", "Food hygiene", "Till work", "Cash handling", "Cleaning", "Upselling", "Communication", "Teamwork"] },
+  { noSoftware: true, titles: ["Customer Service Advisor", "Customer Service Assistant", "Customer Service Representative", "Call Centre Agent"],
+    skills: ["Customer service", "Handling complaints", "Phone handling", "Data entry", "Microsoft Office", "Problem solving", "Communication", "Teamwork"] },
+  { noSoftware: true, titles: ["Warehouse Operative", "Warehouse Assistant", "Order Picker", "Stock Assistant"],
+    skills: ["Picking and packing", "Stock control", "Manual handling", "Health and safety", "Timekeeping", "Teamwork"] },
+  { noSoftware: true, titles: ["Receptionist"],
+    skills: ["Customer service", "Phone handling", "Booking appointments", "Microsoft Office", "Data entry", "Organisational skills", "Communication"] },
 ];
 
 // These are also ordinary words ("the rest of the team"), so capital letters have to match.
@@ -55,7 +72,8 @@ function findJob(title, jobs) {
   const known = jobs.get(key) || jobs.get(plain);
   const role = ROLES.find((item) => item.titles.some((name) => mentions(title, name)));
   if (!known && !role) return null;
-  return { title: known ? known.title : role.titles[0], skills: [...(role ? role.skills : []), ...(known ? known.skills : [])] };
+  const software = known && !(role && role.noSoftware) ? known.skills : [];
+  return { title: known ? known.title : role.titles[0], skills: [...(role ? role.skills : []), ...software], softwareOnly: !role };
 }
 
 const MAX_SHOWN = 6;     // longer lists start folded
@@ -91,7 +109,7 @@ function scoreJob(job, cv) {
   const skills = [...new Set(job.skills)];
   const found = skills.filter((skill) => mentions(cv, skill));
   const missing = skills.filter((skill) => !mentions(cv, skill));
-  return { title: job.title, found, missing, percent: Math.round((found.length / skills.length) * 100) };
+  return { title: job.title, softwareOnly: job.softwareOnly, found, missing, percent: Math.round((found.length / skills.length) * 100) };
 }
 
 function skillTag(skill, className, cv) {
@@ -124,8 +142,30 @@ function skillsPanel(scored, hasUnknownAdvert, cv) {
   const panel = element("div");
   if (hasUnknownAdvert) panel.append(element("p", "guide", "We didn't spot any skills we know in that advert."));
   if (scored.length > 0) {
-    panel.append(element("p", "guide", "A guide only. It's mostly software skills, so check the advert too."));
+    panel.append(element("p", "guide", scored.some((result) => result.softwareOnly)
+      ? "A guide only. Some of these lists only cover software, so check the advert too."
+      : "A guide only, so check the advert too."));
     panel.append(...scored.map((result, index) => jobRow(result, cv, index === 0)));
+  }
+  return panel;
+}
+
+function basicsPanel(checks) {
+  const panel = element("div");
+  const failed = checks.filter((check) => !check.passed);
+  const passed = checks.filter((check) => check.passed);
+  panel.append(element("p", "guide", failed.length ? "What employers expect on any CV." : "Your CV has all the basics."));
+  const list = element("ul", "rows");
+  list.append(...failed.map((check) => {
+    const row = element("li", "phrase");
+    row.append(element("strong", "", check.name), element("div", "", check.fix));
+    return row;
+  }));
+  panel.append(list);
+  if (passed.length > 0) {
+    const group = element("div");
+    group.append(...passed.map((check) => element("span", "skill found", check.name)));
+    panel.append(element("h3", "", `Already there (${passed.length})`), group);
   }
   return panel;
 }
@@ -229,7 +269,7 @@ async function checkCv() {
   const advert = document.getElementById("job").value.trim();
   const chosen = pickedTitles.map((title) => findJob(title, jobs)).filter(Boolean);
   if (advert) chosen.push({ title: "Your advert", skills: SKILLS.filter((skill) => mentions(advert, skill)) });
-  if (!cv || chosen.length === 0) {
+  if (!cv) {
     document.getElementById("results").hidden = true;
     updateScanner(0);
     return;
@@ -239,13 +279,19 @@ async function checkCv() {
   const best = scored[0];
   const phrases = findPhrases(cv);
   const bullets = checkBullets(cv);
-  updateScanner(best ? best.percent : 0);
-  showCards([
+  const basics = checkBasics(cv);
+  const passed = basics.filter((check) => check.passed).length;
+  const basicsPercent = Math.round((passed / basics.length) * 100);
+  updateScanner(chosen.length ? (best ? best.percent : 0) : basicsPercent);
+  const cards = [
     { name: "skills", number: best ? `${best.percent}%` : "?", label: best ? `match for ${best.title}` : "match", percent: best ? best.percent : 0,
       panel: skillsPanel(scored, scored.length < chosen.length, cv) },
+    { name: "basics", number: `${passed}/${basics.length}`, label: "CV basics", percent: basicsPercent, panel: basicsPanel(basics) },
     { name: "phrases", number: String(phrases.length), label: phrases.length === 1 ? "vague phrase" : "vague phrases", panel: phrasesPanel(phrases) },
     { name: "numbers", number: String(bullets.without.length), label: `bullet point${bullets.without.length === 1 ? "" : "s"} without a number`, panel: numbersPanel(bullets) },
-  ]);
+  ];
+  // Without a job there's nothing to match, but the other checks still work.
+  showCards(chosen.length ? cards : cards.slice(1));
 }
 
 let typingTimer;
