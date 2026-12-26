@@ -5,11 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare your CV with a job and see which skills are missing.">
   <title>CV Checker</title>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <main>
-    <h1>Does your CV match the job?</h1>
+    <div class="hero">
+      <h1>Does your CV match the job?</h1>
+      <svg id="scanner" class="scanner" viewBox="0 0 160 240" aria-hidden="true">
+        <rect class="page" x="18" y="20" width="124" height="200" rx="4"/>
+        <circle cx="46" cy="50" r="12" fill="#3a4d82"/>
+        <rect x="66" y="41" width="56" height="7" rx="1" fill="#a9b8de"/>
+        <rect x="66" y="54" width="38" height="5" rx="1" fill="#3a4d82"/>
+        <rect class="row" x="34" y="84" width="92" height="6" rx="1"/>
+        <rect class="row" x="34" y="97" width="78" height="6" rx="1"/>
+        <rect class="row" x="34" y="110" width="88" height="6" rx="1"/>
+        <rect class="row" x="34" y="123" width="66" height="6" rx="1"/>
+        <rect class="row" x="34" y="136" width="92" height="6" rx="1"/>
+        <rect class="row" x="34" y="149" width="74" height="6" rx="1"/>
+        <rect class="row" x="34" y="162" width="84" height="6" rx="1"/>
+        <rect class="row" x="34" y="175" width="60" height="6" rx="1"/>
+        <rect class="row" x="34" y="188" width="90" height="6" rx="1"/>
+        <rect class="row" x="34" y="201" width="70" height="6" rx="1"/>
+        <path class="corner" d="M4 28V6h22M134 6h22v22M156 212v22h-22M26 234H4v-22"/>
+        <g class="beam">
+          <rect x="6" y="2" width="148" height="20" fill="#6f9dff" opacity=".22"/>
+          <rect x="6" y="20" width="148" height="3" fill="#6f9dff"/>
+        </g>
+      </svg>
+    </div>
 
     <div class="sheet inputs">
       <div>
@@ -50,11 +73,11 @@
     </footer>
   </main>
   <script src="lib/mammoth.browser.min.js"></script>
-  <script src="names.js?v=11"></script>
-  <script src="phrases.js?v=11"></script>
-  <script src="bullets.js?v=11"></script>
-  <script src="app.js?v=11"></script>
-  <script src="search.js?v=11"></script>
-  <script src="upload.js?v=11"></script>
+  <script src="names.js?v=13"></script>
+  <script src="phrases.js?v=13"></script>
+  <script src="bullets.js?v=13"></script>
+  <script src="app.js?v=13"></script>
+  <script src="search.js?v=13"></script>
+  <script src="upload.js?v=13"></script>
 </body>
 </html>
