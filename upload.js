@@ -18,8 +18,17 @@ async function readPdf(file) {
 }
 
 async function readWord(file) {
-  const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
-  return result.value;
+  // Plain text would lose the bullet points, so this reads the HTML version and adds a dash to each one.
+  const result = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+  const page = new DOMParser().parseFromString(result.value, "text/html");
+  page.querySelectorAll("br").forEach((lineBreak) => lineBreak.replaceWith("\n"));
+  return [...page.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li")].map((block) => {
+    const isBullet = block.tagName === "LI";
+    const copy = block.cloneNode(true);
+    copy.querySelectorAll("ul, ol, p").forEach((inner) => inner.remove());   // these get their own line
+    const text = copy.textContent.trim();
+    return isBullet && text ? `- ${text}` : text;
+  }).filter(Boolean).join("\n");
 }
 
 const READERS = { pdf: readPdf, docx: readWord, txt: (file) => file.text() };

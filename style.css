@@ -74,3 +74,8 @@ footer p { max-width: 75ch; margin: 1rem 0 0; color: #dce8f0; font-size: .9rem; 
 .phrases { margin: 0; padding: 0; list-style: none; max-width: 65ch; }
 .phrases li + li { margin-top: 1.2rem; }
 .vague { display: inline-block; margin: 0 1.2rem .4rem 0; font-weight: 600; text-decoration: underline wavy var(--pen) 2px; text-underline-offset: 5px; }
+
+/* Bullet points without a number. */
+.bullets { margin: 0; padding-left: 1.2rem; max-width: 65ch; }
+.bullets li { margin-bottom: .6rem; }
+.bullets li::marker { color: var(--pen); }

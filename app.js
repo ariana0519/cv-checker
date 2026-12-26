@@ -134,6 +134,7 @@ document.getElementById("check").addEventListener("click", async () => {
     if (found.length === 0) {
       showText("We don't know that job title. Search for a similar one above, or paste the full advert.");
       showPhrases(cv);
+      showBullets(cv);
       return;
     }
     showText("The score is how many of the job's usual skills are in your CV. It's a guide, not how employers decide. The list is mostly software, so check a real advert for everything else.");
@@ -143,6 +144,7 @@ document.getElementById("check").addEventListener("click", async () => {
     if (found[0].skills.length === 0) {
       showText("No skills from our list were found in that job advert.");
       showPhrases(cv);
+      showBullets(cv);
       return;
     }
     showText("The score is how many of the skills we spotted in this advert are in your CV. It's a guide, not how employers decide.");
@@ -150,4 +152,5 @@ document.getElementById("check").addEventListener("click", async () => {
   // Best match first.
   found.map((item) => scoreJob(item, cv)).sort((a, b) => b.percent - a.percent).forEach((result) => showJob(result, cv));
   showPhrases(cv);
+  showBullets(cv);
 });
