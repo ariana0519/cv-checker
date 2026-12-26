@@ -65,8 +65,9 @@ function showText(text) {
   document.getElementById("results").append(paragraph);
 }
 
-function showSkills(title, skills, className, cv) {
-  const heading = document.createElement("h2");
+function showSkills(section, title, skills, className, cv) {
+  if (skills.length === 0) return;
+  const heading = document.createElement("h3");
   heading.textContent = `${title} (${skills.length})`;
   const tags = skills.map((skill) => {
     const tag = document.createElement("span");
@@ -80,7 +81,33 @@ function showSkills(title, skills, className, cv) {
     }
     return tag;
   });
-  document.getElementById("results").append(heading, ...tags);
+  section.append(heading, ...tags);
+}
+
+// The score is the share of a job's skills that are in the CV. Every skill counts the same.
+function scoreJob(job, cv) {
+  const skills = [...new Set(job.skills)];
+  const found = skills.filter((skill) => mentions(cv, skill));
+  const missing = skills.filter((skill) => !mentions(cv, skill));
+  return { title: job.title, found, missing, percent: Math.round((found.length / skills.length) * 100) };
+}
+
+function showJob(result, cv) {
+  const section = document.createElement("section");
+  section.className = "job";
+  const heading = document.createElement("h2");
+  heading.textContent = `${result.title}: ${result.percent}% match`;
+  const bar = document.createElement("div");
+  bar.className = "bar";
+  const fill = document.createElement("div");
+  fill.style.width = `${result.percent}%`;
+  bar.append(fill);
+  const working = document.createElement("p");
+  working.textContent = `${result.found.length} of ${result.found.length + result.missing.length} skills are in your CV.`;
+  section.append(heading, bar, working);
+  showSkills(section, "In your CV", result.found, "found", cv);
+  showSkills(section, "Missing from your CV", result.missing, "missing");
+  document.getElementById("results").append(section);
 }
 
 document.getElementById("check").addEventListener("click", async () => {
@@ -98,26 +125,26 @@ document.getElementById("check").addEventListener("click", async () => {
   const isShort = job.trim().split(/\s+/).length <= TITLE_MAX_WORDS;
   const isTitles = isShort || (typed.length <= 10 && typed.every((title) => jobs.has(title.toLowerCase())));
 
-  let wanted;
+  let found;
   if (isTitles) {
     const matches = typed.map((title) => ({ title, job: findJob(title, jobs) }));
-    const found = matches.filter((match) => match.job).map((match) => match.job);
     const unknown = matches.filter((match) => !match.job).map((match) => match.title);
+    // A Map keeps one of each job, in case the same title was typed twice.
+    found = [...new Map(matches.filter((match) => match.job).map((match) => [match.job.title, match.job])).values()];
     if (found.length === 0) {
       showText("We don't know that job title. Search for a similar one above, or paste the full advert.");
       return;
     }
-    // A Set removes repeats when two jobs need the same skill.
-    wanted = [...new Set(found.flatMap((item) => item.skills))];
-    showText(`Skills often asked for in: ${[...new Set(found.map((item) => item.title))].join(", ")}. This is mostly software, so check a real advert for everything else.`);
+    showText("The score is how many of the job's usual skills are in your CV. It's a guide, not how employers decide. The list is mostly software, so check a real advert for everything else.");
     if (unknown.length) showText(`Not included, because we don't know these titles: ${unknown.join(", ")}.`);
   } else {
-    wanted = SKILLS.filter((skill) => mentions(job, skill));
-    if (wanted.length === 0) {
+    found = [{ title: "This advert", skills: SKILLS.filter((skill) => mentions(job, skill)) }];
+    if (found[0].skills.length === 0) {
       showText("No skills from our list were found in that job advert.");
       return;
     }
+    showText("The score is how many of the skills we spotted in this advert are in your CV. It's a guide, not how employers decide.");
   }
-  showSkills("In your CV", wanted.filter((skill) => mentions(cv, skill)), "found", cv);
-  showSkills("Missing from your CV", wanted.filter((skill) => !mentions(cv, skill)), "missing");
+  // Best match first.
+  found.map((item) => scoreJob(item, cv)).sort((a, b) => b.percent - a.percent).forEach((result) => showJob(result, cv));
 });
