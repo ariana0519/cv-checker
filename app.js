@@ -5,7 +5,8 @@ const SKILLS = [
   "Agile", "Scrum", "Jira", "Splunk", "SIEM", "MITRE ATT&CK", "Security+", "Risk assessment",
   "Stakeholder management", "Requirements gathering", "Data analysis", "Communication", "Teamwork",
   "Problem solving", "User stories", "Process mapping", "Troubleshooting", "Networking",
-  "Microsoft 365", "Active Directory", "Incident response", "Wireshark",
+  "Microsoft Office", "Active Directory", "Incident response", "Wireshark",
+  "PostgreSQL", "MySQL", "MongoDB", "HTML", "CSS", "C#", "PowerPoint", "SharePoint", "ServiceNow", "Firewalls",
 ];
 
 // Skills I added by hand. jobs.json only covers software, so these add people and process skills.
@@ -21,7 +22,7 @@ const ROLES = [
   { titles: ["Software developer", "Software engineer"],
     skills: ["Java", "Python", "JavaScript", "SQL", "Git", "REST", "Docker", "Agile", "Problem solving", "Teamwork"] },
   { titles: ["IT support"],
-    skills: ["Troubleshooting", "Active Directory", "Microsoft 365", "Networking", "Linux", "Problem solving", "Communication"] },
+    skills: ["Troubleshooting", "Active Directory", "Microsoft Office", "Networking", "Linux", "Problem solving", "Communication"] },
 ];
 const TITLE_MAX_WORDS = 12;   // anything longer is treated as a full advert, unless every title is known
 
@@ -29,9 +30,23 @@ const TITLE_MAX_WORDS = 12;   // anything longer is treated as a full advert, un
 const CASE_SENSITIVE = new Set(["Excel", "REST", "React", "Go", "R", "Word", "Outlook", "Spark", "Unity", "Slack", "Zoom", "Windows", "Swift", "Chef", "Puppet"]);
 
 // Matches whole words only, so "Java" isn't found inside "JavaScript".
+function findName(text, name) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]+");
+  const match = text.match(new RegExp(`(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9&])`, CASE_SENSITIVE.has(name) ? "" : "i"));
+  return match && match[0].replace(/\s+/g, " ");
+}
+
+// Returns the words that matched, using the skill's main name first and then its other names.
+function findSkill(text, skill) {
+  for (const name of [skill, ...(OTHER_NAMES[skill] || [])]) {
+    const words = findName(text, name);
+    if (words) return { words, isOtherName: name !== skill };
+  }
+  return null;
+}
+
 function mentions(text, skill) {
-  const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]+");
-  return new RegExp(`(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9&])`, CASE_SENSITIVE.has(skill) ? "" : "i").test(text);
+  return findSkill(text, skill) !== null;
 }
 
 // Finds what we know about one job title. Returns null if we don't know it.
@@ -50,13 +65,19 @@ function showText(text) {
   document.getElementById("results").append(paragraph);
 }
 
-function showSkills(title, skills, className) {
+function showSkills(title, skills, className, cv) {
   const heading = document.createElement("h2");
   heading.textContent = `${title} (${skills.length})`;
   const tags = skills.map((skill) => {
     const tag = document.createElement("span");
     tag.className = `skill ${className}`;
     tag.textContent = skill;
+    const match = cv && findSkill(cv, skill);
+    if (match && match.isOtherName) {
+      const note = document.createElement("small");
+      note.textContent = ` you wrote "${match.words}"`;
+      tag.append(note);
+    }
     return tag;
   });
   document.getElementById("results").append(heading, ...tags);
@@ -97,6 +118,6 @@ document.getElementById("check").addEventListener("click", async () => {
       return;
     }
   }
-  showSkills("In your CV", wanted.filter((skill) => mentions(cv, skill)), "found");
+  showSkills("In your CV", wanted.filter((skill) => mentions(cv, skill)), "found", cv);
   showSkills("Missing from your CV", wanted.filter((skill) => !mentions(cv, skill)), "missing");
 });

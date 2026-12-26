@@ -59,3 +59,4 @@ footer a { color: #fff; }
 #suggestions li:hover, #suggestions li[aria-selected="true"] { background: var(--highlighter); }
 #search-status:not(:empty) { display: block; margin-top: .4rem; color: var(--faded); }
 footer p { max-width: 75ch; margin: 1rem 0 0; color: #dce8f0; font-size: .9rem; }
+.skill small { font-weight: 400; }

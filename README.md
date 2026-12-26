@@ -8,7 +8,7 @@ A web page that compares a CV with a job advert and shows which skills are missi
 - [x] [User stories and requirements](docs/user-stories.md)
 - [x] Compare a CV with a job title
 - [ ] Match score
-- [ ] Recognise different names for the same skill, such as "Postgres" and "PostgreSQL"
+- [x] Recognise different names for the same skill, such as "Postgres" and "PostgreSQL"
 - [ ] Warn about vague phrases such as "hard working"
 - [ ] Check that bullet points include numbers and results
 - [x] Upload a PDF or Word file
