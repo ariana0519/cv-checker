@@ -26,6 +26,11 @@ function showSkills(title, skills, className) {
 document.getElementById("check").addEventListener("click", () => {
   const cv = document.getElementById("cv").value;
   const job = document.getElementById("job").value;
+  if (!cv.trim() || !job.trim()) {
+    document.getElementById("results").textContent = "Please fill in both boxes first.";
+    return;
+  }
+
   const wanted = SKILLS.filter((skill) => mentions(job, skill));
 
   document.getElementById("results").replaceChildren();
