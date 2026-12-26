@@ -9,7 +9,7 @@ A web page that compares a CV with a job advert and shows which skills are missi
 - [x] Compare a CV with a job title
 - [x] Match score
 - [x] Recognise different names for the same skill, such as "Postgres" and "PostgreSQL"
-- [ ] Warn about vague phrases such as "hard working"
+- [x] Warn about vague phrases such as "hard working"
 - [ ] Check that bullet points include numbers and results
 - [x] Upload a PDF or Word file
 - [x] Search for any job
