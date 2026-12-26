@@ -11,6 +11,8 @@ const SKILLS = [
 const ROLES = [
   { titles: ["Business analyst"],
     skills: ["Requirements gathering", "Stakeholder management", "User stories", "Process mapping", "Data analysis", "SQL", "Excel", "Agile", "Jira", "Communication"] },
+  { titles: ["Data analyst"],
+    skills: ["SQL", "Excel", "Python", "Power BI", "Tableau", "Data analysis", "Stakeholder management", "Communication", "Problem solving"] },
   { titles: ["IT consultant", "Technology consultant"],
     skills: ["Stakeholder management", "Requirements gathering", "Problem solving", "Communication", "Agile", "Data analysis", "SQL", "Azure", "AWS"] },
   { titles: ["SOC analyst", "Cyber security analyst", "Cybersecurity analyst"],
@@ -20,7 +22,7 @@ const ROLES = [
   { titles: ["IT support"],
     skills: ["Troubleshooting", "Active Directory", "Microsoft 365", "Networking", "Linux", "Problem solving", "Communication"] },
 ];
-const TITLE_MAX_WORDS = 8;   // anything longer is treated as a full advert
+const TITLE_MAX_WORDS = 12;   // anything longer is treated as a full advert
 
 // Matches whole words only, so "Java" isn't found inside "JavaScript".
 function mentions(text, skill) {
@@ -66,6 +68,15 @@ document.getElementById("check").addEventListener("click", () => {
     const note = document.createElement("p");
     note.textContent = `Skills often asked for in: ${roles.map((role) => role.titles[0]).join(", ")}. Check a real advert too, as every job is different.`;
     document.getElementById("results").append(note);
+
+    // Titles can be separated by commas or new lines. Say which ones we couldn't match.
+    const typed = job.split(/[,\n]+/).map((title) => title.trim()).filter(Boolean);
+    const unknown = typed.filter((text) => !roles.some((role) => role.titles.some((title) => mentions(text, title))));
+    if (unknown.length) {
+      const warning = document.createElement("p");
+      warning.textContent = `Not included, because we don't know these titles yet: ${unknown.join(", ")}.`;
+      document.getElementById("results").append(warning);
+    }
   }
   showSkills("In your CV", wanted.filter((skill) => mentions(cv, skill)), "found");
   showSkills("Missing from your CV", wanted.filter((skill) => !mentions(cv, skill)), "missing");

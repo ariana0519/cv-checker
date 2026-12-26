@@ -40,3 +40,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
 
 footer { margin-top: 2.25rem; }
 footer a { color: #fff; }
+
+/* Upload: the real file input is hidden, and its label is styled as a button. */
+.upload { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: .7rem; font-size: 1rem; font-weight: 400; }
+.upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.upload label { padding: .45rem 1rem; border: 2px solid var(--ink); border-radius: 3px; font-weight: 700; cursor: pointer; }
+.upload label:hover { background: var(--highlighter); }
+.upload input:focus-visible + label { outline: 3px solid var(--desk); outline-offset: 2px; }
+#file-status { color: var(--faded); overflow-wrap: anywhere; }

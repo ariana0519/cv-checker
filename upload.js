@@ -1,0 +1,64 @@
+// Reads a CV file in the browser and puts its text in the CV box. The file is never sent anywhere.
+const MAX_FILE_MB = 10;
+const cvBox = document.getElementById("cv");
+const filePicker = document.getElementById("cv-file");
+const fileStatus = document.getElementById("file-status");
+
+async function readPdf(file) {
+  const pdfjs = await import("./lib/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.mjs";
+  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  let text = "";
+  for (let number = 1; number <= pdf.numPages; number++) {
+    const page = await pdf.getPage(number);
+    const content = await page.getTextContent();
+    text += content.items.map((item) => item.str + (item.hasEOL ? "\n" : "")).join("") + "\n";
+  }
+  return text;
+}
+
+async function readWord(file) {
+  const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+  return result.value;
+}
+
+const READERS = { pdf: readPdf, docx: readWord, txt: (file) => file.text() };
+
+async function loadFile(file) {
+  if (!file) return;
+  const read = READERS[file.name.split(".").pop().toLowerCase()];
+  if (!read) {
+    fileStatus.textContent = "That file type won't work. Use a PDF, a Word file (.docx) or a text file.";
+    return;
+  }
+  if (file.size > MAX_FILE_MB * 1024 * 1024) {
+    fileStatus.textContent = `That file is too big. The limit is ${MAX_FILE_MB} MB.`;
+    return;
+  }
+  fileStatus.textContent = `Reading ${file.name}...`;
+  try {
+    const text = (await read(file)).trim();
+    if (!text) {
+      fileStatus.textContent = "No text was found in that file. It may be a scan or a picture, so try the original document.";
+      return;
+    }
+    cvBox.value = text;
+    fileStatus.textContent = `${file.name} is ready.`;
+  } catch (error) {
+    console.error(error);
+    fileStatus.textContent = "That file couldn't be opened. It may be damaged or have a password.";
+  }
+}
+
+filePicker.addEventListener("change", () => {
+  loadFile(filePicker.files[0]);
+  filePicker.value = "";   // so the same file can be chosen again after a change
+});
+
+// Dropping a file anywhere on the page works too.
+document.addEventListener("dragover", (event) => event.preventDefault());
+document.addEventListener("drop", (event) => {
+  if (event.dataTransfer.files.length === 0) return;
+  event.preventDefault();
+  loadFile(event.dataTransfer.files[0]);
+});

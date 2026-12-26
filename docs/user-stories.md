@@ -16,7 +16,9 @@ Priority uses MoSCoW: **Must**, **Should** or **Could** have.
 | US6 | As a job seeker, I want different names for the same skill to match, so that I'm not told I'm missing something I have. | "Postgres" on a CV matches "PostgreSQL" in an advert | Should | Planning | Planned |
 | US7 | As a job seeker, I want vague phrases pointed out, so that I can replace them with evidence. | Phrases such as "hard working" are listed with a suggestion | Could | Planning | Planned |
 | US8 | As a job seeker, I want to know which bullet points have no numbers, so that I can show clearer results. | Bullet points without a number are listed | Could | Planning | Planned |
-| US9 | As a job seeker, I want to open my CV as a PDF, so that I don't have to copy and paste it. | Text from a PDF appears in the CV box | Could | Planning | Planned |
+| US9 | As a job seeker, I want to open my CV as a PDF, so that I don't have to copy and paste it. | Text from a PDF appears in the CV box | Could | Planning | Done |
+| US10 | As a job seeker, I want to choose my CV from Google Drive, so that I don't have to download it first. | A CV picked from Drive appears in the CV box | Could | Testing | Planned |
+| US11 | As a job seeker, I want to search for any job, so that I'm not limited to a short list of titles. | Typing part of a job title shows suggestions, and picking one compares my CV with that job's skills | Should | Testing | Next |
 
 ## Other requirements
 
