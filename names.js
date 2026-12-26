@@ -41,8 +41,8 @@ const OTHER_NAMES = {
   "Teamwork": ["Team player", "In a team", "Collaborated", "Collaborating", "Collaboration", "Collaborative"],
   "Problem solving": ["Problem solver", "Solve problems", "Solved problems", "Solving problems"],
   // Shops, cafes, warehouses and front desks
-  "Customer service": ["Serve customers", "Served customers", "Serving customers", "Help customers", "Helped customers", "Helping customers", "Assisted customers", "Assisting customers", "Customer care", "Customer support"],
-  "Till work": ["The till", "Tills", "Till system", "Cash register", "Point of sale", "EPOS"],
+  "Customer service": ["Customer facing", "Dealt with customers", "Dealing with customers", "Served clients", "Helped clients", "Serve customers", "Served customers", "Serving customers", "Help customers", "Helped customers", "Helping customers", "Assisted customers", "Assisting customers", "Customer care", "Customer support"],
+  "Till work": ["Cashier", "The till", "Tills", "Till system", "Cash register", "Point of sale", "EPOS"],
   "Cash handling": ["Handle cash", "Handled cash", "Handling cash", "Take payments", "Took payments", "Taking payments", "Processed payments", "Processing payments", "Cashing up"],
   "Stock replenishment": ["Restock", "Restocked", "Restocking", "Replenished", "Replenishing", "Stocked shelves", "Stocking shelves", "Filling shelves", "Shelf stacking"],
   "Stock control": ["Stock management", "Stock take", "Stock takes", "Stocktaking", "Stock checks", "Inventory"],
