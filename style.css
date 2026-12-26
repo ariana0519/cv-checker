@@ -31,6 +31,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
 
 #results { margin-top: 2rem; padding: 1.6rem 1.75rem 1.9rem; }
 #results:empty { display: none; }
+#results p { margin: 0 0 1.4rem; max-width: 65ch; }
 #results h2 { margin: 0 0 .7rem; font-size: 1.35rem; }
 #results .skill + h2 { margin-top: 1.9rem; }
 .skill { display: inline-block; margin: 0 .55rem .65rem 0; padding: .2rem .75rem; font-weight: 600; }

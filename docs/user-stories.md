@@ -11,7 +11,7 @@ Priority uses MoSCoW: **Must**, **Should** or **Could** have.
 | US1 | As a job seeker, I want to compare my CV with a job advert, so that I know which skills to add. | Skills in the advert are split into "in your CV" and "missing" | Must | Planning | Done |
 | US2 | As a job seeker, I want my CV to stay private, so that my personal details aren't shared. | Nothing is uploaded or saved | Must | Planning | Done |
 | US3 | As a job seeker, I want to be told if I've left a box empty, so that I'm not confused by the result. | A message asks for both boxes to be filled in | Must | Testing | Done |
-| US4 | As a job seeker, I want to type a job title, so that I can see the skills that role usually needs without finding an advert. | Typing "business analyst" compares my CV with that role's skills | Should | Testing | Next |
+| US4 | As a job seeker, I want to type a job title, so that I can see the skills that role usually needs without finding an advert. | Typing "business analyst" compares my CV with that role's skills | Should | Testing | Done |
 | US5 | As a job seeker, I want a match score, so that I can decide which jobs to apply for first. | A percentage is shown, with how it was worked out | Should | Planning | Planned |
 | US6 | As a job seeker, I want different names for the same skill to match, so that I'm not told I'm missing something I have. | "Postgres" on a CV matches "PostgreSQL" in an advert | Should | Planning | Planned |
 | US7 | As a job seeker, I want vague phrases pointed out, so that I can replace them with evidence. | Phrases such as "hard working" are listed with a suggestion | Could | Planning | Planned |

@@ -3,11 +3,28 @@ const SKILLS = [
   "Spring Boot", "REST", "Git", "Docker", "Kubernetes", "AWS", "Azure", "Google Cloud", "Linux",
   "Agile", "Scrum", "Jira", "Splunk", "SIEM", "MITRE ATT&CK", "Security+", "Risk assessment",
   "Stakeholder management", "Requirements gathering", "Data analysis", "Communication", "Teamwork",
+  "Problem solving", "User stories", "Process mapping", "Troubleshooting", "Networking",
+  "Microsoft 365", "Active Directory", "Incident response", "Wireshark",
 ];
+
+// Skills each role usually asks for. Used when someone types a job title instead of an advert.
+const ROLES = [
+  { titles: ["Business analyst"],
+    skills: ["Requirements gathering", "Stakeholder management", "User stories", "Process mapping", "Data analysis", "SQL", "Excel", "Agile", "Jira", "Communication"] },
+  { titles: ["IT consultant", "Technology consultant"],
+    skills: ["Stakeholder management", "Requirements gathering", "Problem solving", "Communication", "Agile", "Data analysis", "SQL", "Azure", "AWS"] },
+  { titles: ["SOC analyst", "Cyber security analyst", "Cybersecurity analyst"],
+    skills: ["SIEM", "Splunk", "Incident response", "MITRE ATT&CK", "Networking", "Wireshark", "Linux", "Python", "Security+", "Communication"] },
+  { titles: ["Software developer", "Software engineer"],
+    skills: ["Java", "Python", "JavaScript", "SQL", "Git", "REST", "Docker", "Agile", "Problem solving", "Teamwork"] },
+  { titles: ["IT support"],
+    skills: ["Troubleshooting", "Active Directory", "Microsoft 365", "Networking", "Linux", "Problem solving", "Communication"] },
+];
+const TITLE_MAX_WORDS = 8;   // anything longer is treated as a full advert
 
 // Matches whole words only, so "Java" isn't found inside "JavaScript".
 function mentions(text, skill) {
-  const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s-]+");
   return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, "i").test(text);
 }
 
@@ -31,12 +48,24 @@ document.getElementById("check").addEventListener("click", () => {
     return;
   }
 
-  const wanted = SKILLS.filter((skill) => mentions(job, skill));
+  const isTitle = job.trim().split(/\s+/).length <= TITLE_MAX_WORDS;
+  const roles = isTitle ? ROLES.filter((role) => role.titles.some((title) => mentions(job, title))) : [];
+  // A Set removes repeats when two roles need the same skill.
+  const wanted = roles.length
+    ? [...new Set(roles.flatMap((role) => role.skills))]
+    : SKILLS.filter((skill) => mentions(job, skill));
 
   document.getElementById("results").replaceChildren();
   if (wanted.length === 0) {
-    document.getElementById("results").textContent = "No skills from our list were found in that job advert.";
+    document.getElementById("results").textContent = isTitle
+      ? `We don't know that job title yet. Try the full advert, or one of these: ${ROLES.map((role) => role.titles[0]).join(", ")}.`
+      : "No skills from our list were found in that job advert.";
     return;
+  }
+  if (roles.length) {
+    const note = document.createElement("p");
+    note.textContent = `Skills often asked for in: ${roles.map((role) => role.titles[0]).join(", ")}. Check a real advert too, as every job is different.`;
+    document.getElementById("results").append(note);
   }
   showSkills("In your CV", wanted.filter((skill) => mentions(cv, skill)), "found");
   showSkills("Missing from your CV", wanted.filter((skill) => !mentions(cv, skill)), "missing");
