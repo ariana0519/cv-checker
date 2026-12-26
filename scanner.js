@@ -1,4 +1,4 @@
-// Shows the CV in the scanner and marks it up: matching skills in yellow, vague phrases underlined in red.
+// Shows the CV in the scanner and marks it up: matching skills in yellow, vague phrases in red.
 const SECONDS_PER_PAGE = 1.4;
 const MAX_PAGES_SHOWN = 6;
 const bed = document.getElementById("bed");
