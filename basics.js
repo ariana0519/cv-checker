@@ -25,3 +25,15 @@ function checkBasics(cv) {
     { name: "No private details", passed: !/date of birth|\bd\.?o\.?b\b|marital status|national insurance/i.test(cv), fix: "Take out your date of birth and other private details." },
   ];
 }
+
+const ADVERT_PHRASES = ["we are looking for", "we're looking for", "successful candidate", "apply now", "you will be", "about the role", "what we offer", "closing date"];
+
+// Returns the reason a file doesn't look like a CV, or null if it does.
+function whyNotCv(text) {
+  const lower = text.toLowerCase();
+  if (ADVERT_PHRASES.filter((phrase) => lower.includes(phrase)).length >= 2) return "looks like a job advert, not a CV.";
+  const passed = new Set(checkBasics(text).filter((check) => check.passed).map((check) => check.name));
+  const sections = ["Experience section", "Education section", "Skills section"].filter((name) => passed.has(name)).length;
+  const hasContact = ["Email", "Phone number", "LinkedIn or GitHub"].some((name) => passed.has(name));
+  return sections >= 2 || (sections === 1 && hasContact) ? null : "doesn't look like a CV.";
+}

@@ -257,6 +257,21 @@ async function checkCv() {
     clearScanner();
     return;
   }
+  // Only checks files. Pasted text might be just part of a CV.
+  const isFile = original !== null && original.text === cv;
+  const problem = isFile && !original.isAccepted && whyNotCv(cv);
+  if (problem) {
+    document.getElementById("results").hidden = true;
+    clearScanner();
+    const button = element("button", "", "Check it anyway");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      original.isAccepted = true;
+      checkCv();
+    });
+    document.getElementById("file-status").replaceChildren(`${original.name} ${problem} `, button);
+    return;
+  }
   // Best match first.
   const scored = chosen.filter((job) => job.skills.length > 0).map((job) => scoreJob(job, cv)).sort((a, b) => b.percent - a.percent);
   const best = scored[0];

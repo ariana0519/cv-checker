@@ -22,6 +22,7 @@ Priority uses MoSCoW: **Must**, **Should** or **Could** have.
 | US12 | As a job seeker, I want to see one result at a time, so that I'm not overwhelmed. | Results start as three small cards, and clicking one shows its details | Should | Testing | Done |
 | US13 | As a job seeker, I want my CV checked without choosing a job, so that I can fix the basics first. | Uploading a CV shows which of 10 basics are there and how to fix the rest | Should | Testing | Done |
 | US14 | As a job seeker, I want to check my CV for retail jobs, so that I'm not limited to office jobs. | Searching for a sales assistant shows shop skills such as till work, not software | Should | Testing | Done |
+| US15 | As a job seeker, I want to be told if I upload the wrong file, so that I don't trust a score that means nothing. | Uploading an invoice says it doesn't look like a CV, with the choice to check it anyway | Should | Testing | Done |
 
 ## Other requirements
 

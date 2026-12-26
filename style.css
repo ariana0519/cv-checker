@@ -107,3 +107,7 @@ footer a:hover { text-decoration: underline; }
 .credits { max-width: 640px; margin: 0 auto; padding: 48px 28px; }
 .credits p { margin-bottom: 18px; }
 .credits a { color: inherit; }
+
+/* Shown when a file doesn't look like a CV. */
+#file-status:has(button) { color: var(--marker); font-size: 18px; }
+#file-status button { padding: 0; border: 0; background: none; color: var(--text); text-decoration: underline; cursor: pointer; }
