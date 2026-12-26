@@ -38,30 +38,7 @@ function isSkillList(bullet) {
   return parts.length >= 4 && bullet.split(/\s+/).length / parts.length <= 2.5;
 }
 
-function showBullets(cv) {
-  const bullets = getBullets(cv).filter((bullet) => bullet.split(/\s+/).length >= MIN_WORDS && !isSkillList(bullet));
-  const without = bullets.filter((bullet) => !hasNumber(bullet));
-  const section = document.createElement("section");
-  section.className = "job";
-  const heading = document.createElement("h2");
-  heading.textContent = `Bullet points without a number (${without.length} of ${bullets.length})`;
-  const advice = document.createElement("p");
-  section.append(heading, advice);
-  if (bullets.length === 0) {
-    heading.textContent = "Bullet points";
-    advice.textContent = "We couldn't find any bullet points to check. Start each one with a dash or a dot.";
-  } else if (without.length === 0) {
-    advice.textContent = "Every bullet point has a number. Nice work.";
-  } else {
-    advice.textContent = "Numbers show the size of what you did: how many, how often or how long. Only add ones that are true. Not every bullet needs one.";
-    const list = document.createElement("ul");
-    list.className = "bullets";
-    list.append(...without.map((bullet) => {
-      const item = document.createElement("li");
-      item.textContent = bullet;
-      return item;
-    }));
-    section.append(list);
-  }
-  document.getElementById("results").append(section);
+function checkBullets(cv) {
+  const all = getBullets(cv).filter((bullet) => bullet.split(/\s+/).length >= MIN_WORDS && !isSkillList(bullet));
+  return { all, without: all.filter((bullet) => !hasNumber(bullet)) };
 }

@@ -53,6 +53,7 @@ async function loadFile(file) {
     }
     cvBox.value = text;
     fileStatus.textContent = `${file.name} is ready.`;
+    checkCv();
   } catch (error) {
     console.error(error);
     fileStatus.textContent = "That file couldn't be opened. It may be damaged or have a password.";

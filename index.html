@@ -3,51 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare your CV with a job advert and see which skills are missing.">
+  <meta name="description" content="Compare your CV with a job and see which skills are missing.">
   <title>CV Checker</title>
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <main>
-    <header>
-      <h1>Does your CV match the job?</h1>
-      <p>Upload your CV and add a job. Skills you already show get highlighted, and missing ones get circled.</p>
-    </header>
-    <div class="inputs">
-      <div class="sheet">
-        <label for="cv">Your CV</label>
+    <h1>Does your CV match the job?</h1>
+
+    <div class="sheet inputs">
+      <div>
+        <h2>Your CV</h2>
         <div class="upload">
           <input type="file" id="cv-file" accept=".pdf,.docx,.txt">
           <label for="cv-file">Upload your CV</label>
-          <span id="file-status" role="status">PDF or Word, or drag it here</span>
         </div>
-        <textarea id="cv" placeholder="Your CV text will appear here. You can edit it, or type it in yourself."></textarea>
+        <p id="file-status" role="status">PDF or Word</p>
+        <details>
+          <summary>See or paste the text</summary>
+          <textarea id="cv" aria-label="CV text"></textarea>
+        </details>
       </div>
-      <div class="sheet">
-        <label for="job-search">The job</label>
+      <div>
+        <h2><label for="job-search">The job</label></h2>
         <div class="search">
-          <input type="text" id="job-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" autocomplete="off" placeholder="Search for a job, such as data analyst">
+          <input type="text" id="job-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" autocomplete="off" placeholder="Search for a job">
           <ul id="suggestions" role="listbox" aria-label="Matching jobs" hidden></ul>
-          <span id="search-status" role="status"></span>
         </div>
-        <textarea id="job" aria-label="Job titles or full advert" placeholder="Jobs you pick will appear here. You can also paste a full advert."></textarea>
+        <p id="search-status" role="status"></p>
+        <div id="picked"></div>
+        <details>
+          <summary>Paste an advert instead</summary>
+          <textarea id="job" aria-label="Job advert"></textarea>
+        </details>
       </div>
     </div>
-    <div class="action">
-      <button id="check">Check my CV</button>
-      <p>Your CV never leaves this page. Nothing is uploaded or saved.</p>
-    </div>
-    <section id="results" aria-live="polite"></section>
-    <footer><a href="https://github.com/ariana0519/cv-checker">See how it works on GitHub</a>
-      <p>Job titles and software skills come from the <a href="https://www.onetcenter.org/database.html">O*NET 31.1 Database</a> by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> license. O*NET is a trademark of USDOL/ETA. The data has been modified, and USDOL/ETA has not approved, endorsed, or tested these changes.</p>
+
+    <div id="results" hidden></div>
+
+    <footer>
+      <p>Your CV stays on your device.</p>
+      <details>
+        <summary>About the job data</summary>
+        <p>Job titles and software skills come from the <a href="https://www.onetcenter.org/database.html">O*NET 31.1 Database</a> by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> license. O*NET is a trademark of USDOL/ETA. The data has been modified, and USDOL/ETA has not approved, endorsed, or tested these changes.</p>
+      </details>
     </footer>
   </main>
   <script src="lib/mammoth.browser.min.js"></script>
-  <script src="upload.js?v=10"></script>
-  <script src="names.js?v=10"></script>
-  <script src="phrases.js?v=10"></script>
-  <script src="bullets.js?v=10"></script>
-  <script src="search.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="names.js?v=11"></script>
+  <script src="phrases.js?v=11"></script>
+  <script src="bullets.js?v=11"></script>
+  <script src="app.js?v=11"></script>
+  <script src="search.js?v=11"></script>
+  <script src="upload.js?v=11"></script>
 </body>
 </html>

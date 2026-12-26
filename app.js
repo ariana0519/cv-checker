@@ -24,7 +24,6 @@ const ROLES = [
   { titles: ["IT support"],
     skills: ["Troubleshooting", "Active Directory", "Microsoft Office", "Networking", "Linux", "Problem solving", "Communication"] },
 ];
-const TITLE_MAX_WORDS = 12;   // anything longer is treated as a full advert, unless every title is known
 
 // These are also ordinary words ("the rest of the team"), so capital letters have to match.
 const CASE_SENSITIVE = new Set(["Excel", "REST", "React", "Go", "R", "Word", "Outlook", "Spark", "Unity", "Slack", "Zoom", "Windows", "Swift", "Chef", "Puppet"]);
@@ -59,29 +58,32 @@ function findJob(title, jobs) {
   return { title: known ? known.title : role.titles[0], skills: [...(role ? role.skills : []), ...(known ? known.skills : [])] };
 }
 
-function showText(text) {
-  const paragraph = document.createElement("p");
-  paragraph.textContent = text;
-  document.getElementById("results").append(paragraph);
+const MAX_SHOWN = 6;     // longer lists start folded
+const pickedTitles = [];
+let openCard = null;     // the name of the enlarged card, if there is one
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
 }
 
-function showSkills(section, title, skills, className, cv) {
-  if (skills.length === 0) return;
-  const heading = document.createElement("h3");
-  heading.textContent = `${title} (${skills.length})`;
-  const tags = skills.map((skill) => {
-    const tag = document.createElement("span");
-    tag.className = `skill ${className}`;
-    tag.textContent = skill;
-    const match = cv && findSkill(cv, skill);
-    if (match && match.isOtherName) {
-      const note = document.createElement("small");
-      note.textContent = ` you wrote "${match.words}"`;
-      tag.append(note);
-    }
-    return tag;
+// Adds the first few items, then a button that shows the rest.
+function addFolded(parent, nodes) {
+  parent.append(...nodes);
+  const extra = nodes.slice(MAX_SHOWN);
+  if (extra.length === 0) return;
+  extra.forEach((node) => { node.hidden = true; });
+  const button = element("button", "more", `${extra.length} more`);
+  button.type = "button";
+  button.addEventListener("click", () => {
+    extra.forEach((node) => { node.hidden = false; });
+    button.remove();
   });
-  section.append(heading, ...tags);
+  // A list can only hold list items, so the button goes after it.
+  if (parent.tagName === "UL") parent.after(button);
+  else parent.append(button);
 }
 
 // The score is the share of a job's skills that are in the CV. Every skill counts the same.
@@ -92,65 +94,146 @@ function scoreJob(job, cv) {
   return { title: job.title, found, missing, percent: Math.round((found.length / skills.length) * 100) };
 }
 
-function showJob(result, cv) {
-  const section = document.createElement("section");
-  section.className = "job";
-  const heading = document.createElement("h2");
-  heading.textContent = `${result.title}: ${result.percent}% match`;
-  const bar = document.createElement("div");
-  bar.className = "bar";
-  const fill = document.createElement("div");
-  fill.style.width = `${result.percent}%`;
-  bar.append(fill);
-  const working = document.createElement("p");
-  working.textContent = `${result.found.length} of ${result.found.length + result.missing.length} skills are in your CV.`;
-  section.append(heading, bar, working);
-  showSkills(section, "In your CV", result.found, "found", cv);
-  showSkills(section, "Missing from your CV", result.missing, "missing");
-  document.getElementById("results").append(section);
+function skillTag(skill, className, cv) {
+  const tag = element("span", `skill ${className}`, skill);
+  const match = cv && findSkill(cv, skill);
+  if (match && match.isOtherName) tag.append(element("small", "", ` you wrote "${match.words}"`));
+  return tag;
 }
 
-document.getElementById("check").addEventListener("click", async () => {
+function jobRow(result, cv, isOpen) {
+  const row = element("details", "job");
+  row.open = isOpen;
+  const summary = element("summary");
+  const bar = element("span", "bar");
+  const fill = element("span");
+  fill.style.width = `${result.percent}%`;
+  bar.append(fill);
+  summary.append(element("span", "", result.title), element("span", "", `${result.percent}%`), bar);
+  row.append(summary);
+  for (const [title, skills, className] of [["Missing", result.missing, "missing"], ["In your CV", result.found, "found"]]) {
+    if (skills.length === 0) continue;
+    const group = element("div");
+    addFolded(group, skills.map((skill) => skillTag(skill, className, className === "found" && cv)));
+    row.append(element("h3", "", `${title} (${skills.length})`), group);
+  }
+  return row;
+}
+
+function skillsPanel(scored, hasUnknownAdvert, cv) {
+  const panel = element("div");
+  if (hasUnknownAdvert) panel.append(element("p", "guide", "We didn't spot any skills we know in that advert."));
+  if (scored.length > 0) {
+    panel.append(element("p", "guide", "A guide only. It's mostly software skills, so check the advert too."));
+    panel.append(...scored.map((result, index) => jobRow(result, cv, index === 0)));
+  }
+  return panel;
+}
+
+function phrasesPanel(groups) {
+  const panel = element("div");
+  panel.append(element("p", "guide", groups.length ? "Swap these for real examples." : "No vague phrases found."));
+  const list = element("ul", "rows");
+  list.append(...groups.map((group) => {
+    const row = element("li", "phrase");
+    const words = element("div");
+    words.append(element("span", "vague", group.found[0]));
+    if (group.found.length > 1) {
+      const more = element("small", "", `  and ${group.found.length - 1} more like it`);
+      more.title = group.found.slice(1).join(", ");
+      words.append(more);
+    }
+    row.append(words, element("div", "", group.advice));
+    return row;
+  }));
+  panel.append(list);
+  return panel;
+}
+
+function numbersPanel(bullets) {
+  const panel = element("div");
+  let guide = "Could you add a true number to any of these?";
+  if (bullets.all.length === 0) guide = "We couldn't find any bullet points to check.";
+  else if (bullets.without.length === 0) guide = "Every bullet point has a number.";
+  const list = element("ul", "rows");
+  panel.append(element("p", "guide", guide), list);
+  addFolded(list, bullets.without.map((bullet) => element("li", "", bullet)));
+  return panel;
+}
+
+// Each card shows one number. Clicking it enlarges it, and clicking again shrinks it.
+function showCards(cards) {
+  const results = document.getElementById("results");
+  const update = () => {
+    results.classList.toggle("stacked", openCard !== null);
+    for (const card of cards) {
+      card.button.setAttribute("aria-expanded", String(card.name === openCard));
+      card.panel.hidden = card.name !== openCard;
+    }
+  };
+  results.replaceChildren(...cards.map((card) => {
+    const sheet = element("section", "sheet card");
+    const heading = element("h2");
+    card.button = element("button");
+    card.button.type = "button";
+    card.button.setAttribute("aria-controls", `panel-${card.name}`);
+    card.button.append(element("span", "number", card.number), element("span", "label", card.label));
+    card.button.addEventListener("click", () => {
+      openCard = openCard === card.name ? null : card.name;
+      update();
+    });
+    card.panel.id = `panel-${card.name}`;
+    heading.append(card.button);
+    sheet.append(heading, card.panel);
+    return sheet;
+  }));
+  update();
+  results.hidden = false;
+}
+
+function showPicked() {
+  document.getElementById("picked").replaceChildren(...pickedTitles.map((title) => {
+    const button = element("button", "", `${title} ×`);
+    button.type = "button";
+    button.setAttribute("aria-label", `Remove ${title}`);
+    button.addEventListener("click", () => {
+      pickedTitles.splice(pickedTitles.indexOf(title), 1);
+      showPicked();
+      checkCv();
+      document.getElementById("job-search").focus();
+    });
+    return button;
+  }));
+}
+
+// Runs by itself whenever the CV or the job changes.
+async function checkCv() {
   const jobs = await loadJobs();
-  const cv = document.getElementById("cv").value;
-  const job = document.getElementById("job").value;
-  document.getElementById("results").replaceChildren();
-  if (!cv.trim() || !job.trim()) {
-    showText("Please fill in both boxes first.");
+  const cv = document.getElementById("cv").value.trim();
+  const advert = document.getElementById("job").value.trim();
+  const chosen = pickedTitles.map((title) => findJob(title, jobs)).filter(Boolean);
+  if (advert) chosen.push({ title: "Your advert", skills: SKILLS.filter((skill) => mentions(advert, skill)) });
+  if (!cv || chosen.length === 0) {
+    document.getElementById("results").hidden = true;
     return;
   }
-
-  // Titles can be separated by commas or new lines.
-  const typed = job.split(/[,\n]+/).map((title) => title.trim()).filter(Boolean);
-  const isShort = job.trim().split(/\s+/).length <= TITLE_MAX_WORDS;
-  const isTitles = isShort || (typed.length <= 10 && typed.every((title) => jobs.has(title.toLowerCase())));
-
-  let found;
-  if (isTitles) {
-    const matches = typed.map((title) => ({ title, job: findJob(title, jobs) }));
-    const unknown = matches.filter((match) => !match.job).map((match) => match.title);
-    // A Map keeps one of each job, in case the same title was typed twice.
-    found = [...new Map(matches.filter((match) => match.job).map((match) => [match.job.title, match.job])).values()];
-    if (found.length === 0) {
-      showText("We don't know that job title. Search for a similar one above, or paste the full advert.");
-      showPhrases(cv);
-      showBullets(cv);
-      return;
-    }
-    showText("The score is how many of the job's usual skills are in your CV. It's a guide, not how employers decide. The list is mostly software, so check a real advert for everything else.");
-    if (unknown.length) showText(`Not included, because we don't know these titles: ${unknown.join(", ")}.`);
-  } else {
-    found = [{ title: "This advert", skills: SKILLS.filter((skill) => mentions(job, skill)) }];
-    if (found[0].skills.length === 0) {
-      showText("No skills from our list were found in that job advert.");
-      showPhrases(cv);
-      showBullets(cv);
-      return;
-    }
-    showText("The score is how many of the skills we spotted in this advert are in your CV. It's a guide, not how employers decide.");
-  }
   // Best match first.
-  found.map((item) => scoreJob(item, cv)).sort((a, b) => b.percent - a.percent).forEach((result) => showJob(result, cv));
-  showPhrases(cv);
-  showBullets(cv);
-});
+  const scored = chosen.filter((job) => job.skills.length > 0).map((job) => scoreJob(job, cv)).sort((a, b) => b.percent - a.percent);
+  const best = scored[0];
+  const phrases = findPhrases(cv);
+  const bullets = checkBullets(cv);
+  showCards([
+    { name: "skills", number: best ? `${best.percent}%` : "?", label: best ? `match for ${best.title}` : "match",
+      panel: skillsPanel(scored, scored.length < chosen.length, cv) },
+    { name: "phrases", number: String(phrases.length), label: phrases.length === 1 ? "vague phrase" : "vague phrases", panel: phrasesPanel(phrases) },
+    { name: "numbers", number: String(bullets.without.length), label: `bullet point${bullets.without.length === 1 ? "" : "s"} without a number`, panel: numbersPanel(bullets) },
+  ]);
+}
+
+let typingTimer;
+for (const id of ["cv", "job"]) {
+  document.getElementById(id).addEventListener("input", () => {
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(checkCv, 400);   // wait for a pause in typing
+  });
+}

@@ -56,18 +56,13 @@ function highlight(index) {
   searchBox.setAttribute("aria-activedescendant", options[active].id);
 }
 
-async function choose(title) {
-  const jobs = await loadJobs();
-  const box = document.getElementById("job");
-  const current = box.value.split(/[,\n]+/).map((text) => text.trim()).filter(Boolean);
-  // Add to a list of titles, but replace a pasted advert.
-  const isList = current.every((text) => findJob(text, jobs) && text.split(/\s+/).length <= TITLE_MAX_WORDS);
-  const others = isList ? current.filter((text) => text.toLowerCase() !== title.toLowerCase()) : [];
-  box.value = [...others, title].join(", ");
+function choose(title) {
+  if (!pickedTitles.includes(title)) pickedTitles.push(title);
   searchBox.value = "";
-  searchStatus.textContent = `Added ${title}`;
+  searchStatus.textContent = "";
   closeSuggestions();
-  if (document.getElementById("cv").value.trim()) document.getElementById("check").click();
+  showPicked();
+  checkCv();
 }
 
 searchBox.addEventListener("focus", loadJobs);
